@@ -1,114 +1,68 @@
 # Portfolio Backend
 
-Spring Boot REST API for the portfolio contact form.
+FastAPI service for the portfolio contact form.
 
-## Tech Stack
-
-- **Spring Boot 3.3** - Framework
-- **Java 17** - Language
-- **Spring Web** - REST APIs
-- **Spring Validation** - Request validation
-- **Spring Mail** - Email sending (optional)
-- **Spring Actuator** - Health endpoints
-- **Maven** - Build tool
-
-## Project Structure
-
-```
-backend/
-├── src/
-│   ├── main/
-│   │   ├── java/com/portfolio/backend/
-│   │   │   ├── BackendApplication.java        # Main entry point
-│   │   │   ├── config/
-│   │   │   │   ├── CorsConfig.java            # CORS configuration
-│   │   │   │   └── GlobalExceptionHandler.java # Error handling
-│   │   │   ├── controller/
-│   │   │   │   └── ContactController.java     # REST endpoints
-│   │   │   ├── model/
-│   │   │   │   ├── ContactRequest.java        # Request DTO
-│   │   │   │   └── ContactResponse.java       # Response DTO
-│   │   │   └── service/
-│   │   │       └── ContactService.java        # Business logic
-│   │   └── resources/
-│   │       ├── application.properties         # Dev config
-│   │       └── application-prod.properties    # Prod config
-│   └── test/...
-└── pom.xml
-```
-
-## API Endpoints
+## API
 
 | Method | URL | Description |
 |--------|-----|-------------|
 | `GET` | `/api/health` | Health check |
 | `POST` | `/api/contact` | Submit contact form |
 
-### POST /api/contact
+`POST /api/contact` expects `name`, `email`, and `message` (plus an optional
+honeypot field used by the frontend). It returns
+`{ "success": boolean, "message": string }`.
 
-Request body:
-```json
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "message": "Hello! I would like to connect."
-}
-```
+## Run locally
 
-Success response:
-```json
-{
-  "success": true,
-  "message": "Message received! I will get back to you soon."
-}
-```
+Requires Python 3.10 or later.
 
-## Getting Started
-
-### Prerequisites
-- Java 17+
-- Maven 3.8+
-
-### Run in Development
-
-```bash
+```powershell
 cd backend
-mvn spring-boot:run
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+uvicorn main:app --reload --host 0.0.0.0 --port 8080
 ```
 
-Server starts at http://localhost:8080
+The API is available at http://localhost:8080. Run tests with `pytest`.
+Backend logs are written to the console. They include request methods, paths,
+statuses, durations, validation failures, and contact-delivery outcomes, but
+do not include contact message contents or email addresses. Set `LOG_LEVEL`
+to adjust verbosity (defaults to `INFO`).
 
-### Build
+## Deploy
 
-```bash
-mvn clean package
-java -jar target/backend-1.0.0.jar
-```
+Deploy this directory as a Python web service on a host that supports ASGI:
 
-## Configuration
+- Build/install command: `pip install -r requirements.txt`
+- Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- Health check path: `/api/health`
 
-Edit `src/main/resources/application.properties`:
+Set these environment variables in the hosting provider:
 
-```properties
-# Allow your React frontend
-portfolio.cors.allowed-origins=http://localhost:3000
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `ALLOWED_ORIGINS` | Yes for production | Comma-separated browser origins, e.g. `https://seriouslyanuj.github.io` |
+| `MAIL_ENABLED` | No | `true` to send contact submissions by SMTP; defaults to `false` |
+| `MAIL_RECIPIENT_EMAIL` | When mail is enabled | Email address that receives submissions |
+| `SMTP_HOST` | When mail is enabled | SMTP server hostname |
+| `SMTP_PORT` | No | SMTP server port; defaults to `587` |
+| `SMTP_USERNAME` | Depends on provider | SMTP login username |
+| `SMTP_PASSWORD` | Depends on provider | SMTP login password or app password |
+| `SMTP_FROM_EMAIL` | No | Sender address; defaults to `SMTP_USERNAME` |
 
-# Contact form recipient
-portfolio.contact.recipient-email=your-email@example.com
+When mail is disabled, the API acknowledges submissions but does not store or
+log their contents; it returns `503` so the frontend won't report a false
+success. Configure SMTP and set `MAIL_ENABLED=true` for production contact
+delivery.
 
-# Enable email sending (false by default)
-portfolio.mail.enabled=false
-```
+The contact endpoint limits each client to five attempts per minute and
+rejects submissions that fill the hidden honeypot field. The in-memory limit
+applies per backend process; use host-level rate limiting as well when running
+multiple instances, and configure trusted proxy headers so the backend sees
+the actual client address.
 
-### Email Setup (Optional)
-
-To enable actual email sending, configure Gmail SMTP:
-
-1. Set `portfolio.mail.enabled=true`
-2. Add credentials:
-```properties
-spring.mail.username=your-gmail@gmail.com
-spring.mail.password=your-app-password   # Gmail App Password
-```
-
-In development mode (`portfolio.mail.enabled=false`), all contact form submissions are logged to the console.
+After deployment, set the GitHub repository Actions variable
+`VITE_API_BASE_URL` to the backend's public base URL (without a trailing slash).
+The frontend deployment workflow uses it when building the GitHub Pages site.

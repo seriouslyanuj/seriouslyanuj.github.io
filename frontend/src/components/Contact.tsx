@@ -1,4 +1,5 @@
 import { useState, FormEvent } from 'react';
+import { sendContactMessage } from '../lib/api';
 
 const socialLinks = [
   { label: "Email", href: "mailto:seriouslyanuj@gmail.com", icon: "email", sub: "seriouslyanuj@gmail.com" },
@@ -34,7 +35,7 @@ const IconCode = () => (
 const icons: Record<string, React.FC> = { email: IconEmail, linkedin: IconLinkedIn, github: IconGitHub, leetcode: IconCode };
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -43,22 +44,21 @@ export default function Contact() {
     setStatus("loading");
     setErrorMsg("");
     try {
-      const res = await fetch("http://localhost:8080/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
+      const data = await sendContactMessage(form);
       if (data.success) {
         setStatus("success");
-        setForm({ name: "", email: "", message: "" });
+        setForm({ name: "", email: "", message: "", website: "" });
       } else {
         setStatus("error");
         setErrorMsg(data.message || "Something went wrong. Please try again.");
       }
-    } catch {
+    } catch (error) {
       setStatus("error");
-      setErrorMsg("Could not connect to server. Please try again later.");
+      setErrorMsg(
+        error instanceof Error
+          ? error.message
+          : "Could not connect to server. Please try again later.",
+      );
     }
   };
 
@@ -111,10 +111,23 @@ export default function Contact() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="absolute -left-[9999px]" aria-hidden="true">
+                  <label htmlFor="website">Leave this field empty</label>
+                  <input
+                    id="website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.website}
+                    onChange={e => setForm(f => ({ ...f, website: e.target.value }))}
+                  />
+                </div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs text-gray-500 mb-2 font-medium uppercase tracking-wider">Name</label>
+                    <label htmlFor="contact-name" className="block text-xs text-gray-500 mb-2 font-medium uppercase tracking-wider">Name</label>
                     <input
+                      id="contact-name"
                       type="text"
                       required
                       value={form.name}
@@ -124,8 +137,9 @@ export default function Contact() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-500 mb-2 font-medium uppercase tracking-wider">Email</label>
+                    <label htmlFor="contact-email" className="block text-xs text-gray-500 mb-2 font-medium uppercase tracking-wider">Email</label>
                     <input
+                      id="contact-email"
                       type="email"
                       required
                       value={form.email}
@@ -136,8 +150,9 @@ export default function Contact() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs text-gray-500 mb-2 font-medium uppercase tracking-wider">Message</label>
+                  <label htmlFor="contact-message" className="block text-xs text-gray-500 mb-2 font-medium uppercase tracking-wider">Message</label>
                   <textarea
+                    id="contact-message"
                     required
                     rows={5}
                     value={form.message}

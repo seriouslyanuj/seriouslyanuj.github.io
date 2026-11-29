@@ -10,7 +10,6 @@ React + Vite + TypeScript + Tailwind CSS + Framer Motion
 - **Tailwind CSS** - Utility-first CSS
 - **Framer Motion** - Animations
 - **Axios** - HTTP client for API calls
-- **React Router DOM** - Client-side routing
 
 ## Project Structure
 
@@ -30,7 +29,7 @@ frontend/
 │   │   ├── Contact.tsx
 │   │   └── Footer.tsx
 │   ├── lib/
-│   │   └── api.ts       # Axios API client (calls Spring Boot backend)
+│   │   └── api.ts       # Axios API client (calls FastAPI backend)
 │   ├── App.tsx          # Root app component
 │   ├── main.tsx         # Entry point
 │   └── index.css        # Global styles + Tailwind directives
@@ -60,9 +59,9 @@ npm install
 npm run dev
 ```
 
-Visit http://localhost:3000
+Visit http://localhost:3000/portfolio/
 
-> The Vite dev server proxies `/api` requests to `http://localhost:8080` (Spring Boot backend).
+> The Vite dev server proxies `/api` requests to `http://localhost:8080` (FastAPI backend).
 
 ### Build for Production
 
@@ -80,9 +79,12 @@ Create a `.env` file in the `frontend/` directory:
 VITE_API_BASE_URL=http://localhost:8080
 ```
 
-For production, set it to your deployed backend URL.
+For production, set it to your deployed backend URL. The GitHub Pages workflow
+reads the `VITE_API_BASE_URL` repository Actions variable and fails if it is
+unset.
 
 ## Contact Form
 
-The `Contact.tsx` component sends form data to the Spring Boot backend at `POST /api/contact`.
-Make sure the backend is running before testing the contact form.
+The `Contact.tsx` component sends form data to the FastAPI backend at
+`POST /api/contact`. Make sure the backend is running before testing the
+contact form. See `../backend/README.md` for deployment and CORS configuration.

@@ -13,6 +13,7 @@ export interface ContactFormData {
   name: string
   email: string
   message: string
+  website: string
 }
 
 export interface ContactResponse {
@@ -21,6 +22,16 @@ export interface ContactResponse {
 }
 
 export const sendContactMessage = async (data: ContactFormData): Promise<ContactResponse> => {
-  const response = await apiClient.post<ContactResponse>('/api/contact', data)
-  return response.data
+  try {
+    const response = await apiClient.post<ContactResponse>('/api/contact', data)
+    return response.data
+  } catch (error) {
+    if (axios.isAxiosError<ContactResponse>(error) && error.response?.data?.message) {
+      return error.response.data
+    }
+    if (axios.isAxiosError(error) && !error.response) {
+      throw new Error('Could not connect to server. Please try again later.')
+    }
+    throw error
+  }
 }

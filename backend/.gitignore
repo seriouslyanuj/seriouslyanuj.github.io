@@ -1,8 +1,4 @@
-target/
-*.class
-*.jar
-*.war
-.mvn/
+__pycache__/
+.pytest_cache/
+.venv/
 .env
-application-prod.properties
-!.mvn/wrapper/maven-wrapper.jar
