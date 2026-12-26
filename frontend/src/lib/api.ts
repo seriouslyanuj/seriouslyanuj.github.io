@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:8080' : '')
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -22,6 +22,10 @@ export interface ContactResponse {
 }
 
 export const sendContactMessage = async (data: ContactFormData): Promise<ContactResponse> => {
+  if (!API_BASE_URL) {
+    return { success: false, message: 'The contact form is temporarily unavailable until the backend is deployed.' }
+  }
+
   try {
     const response = await apiClient.post<ContactResponse>('/api/contact', data)
     return response.data
