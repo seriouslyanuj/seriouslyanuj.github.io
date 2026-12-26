@@ -1,6 +1,6 @@
 # Portfolio - Full Stack (React + FastAPI)
 
-**Live Demo:** https://seriouslyanuj.github.io/portfolio/
+**Live Demo:** https://seriouslyanuj.github.io/
 
 ## Project Structure
 
