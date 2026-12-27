@@ -1,43 +1,47 @@
-# Portfolio - Full Stack (React + FastAPI)
+# Anuj Gupta | Portfolio
 
-**Live Demo:** https://seriouslyanuj.github.io/
+[View the portfolio](https://seriouslyanuj.github.io/)
 
-The frontend is hosted on GitHub Pages. Contact form submissions are delivered by Web3Forms, so the FastAPI backend is not required to run the live website. The backend remains available for future integrations.
+This static site uses React, TypeScript, Vite and Tailwind CSS. The contact form sends messages directly from the browser to Web3Forms.
 
-## Project Structure
+## Run locally
 
-```
-portfolio/
-├── frontend/  # React + Vite + TypeScript + Tailwind
-└── backend/   # Optional FastAPI + Python service
-```
+Use Node.js 20 and npm to match the deployment workflow. From the repository root, run
 
-## Quick Start
-
-### Frontend
-
-```bash
+```sh
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Copy `frontend/.env.example` to `frontend/.env` and set `VITE_WEB3FORMS_ACCESS_KEY` to enable contact submissions during local development. For GitHub Pages deployments, set the same repository Actions variable.
+Open [localhost:3000](http://localhost:3000). You can browse the site without a Web3Forms key.
 
-### Optional FastAPI backend
+## Configure the contact form
 
-From the repository root, in a separate Windows PowerShell terminal:
+Copy [frontend/.env.example](frontend/.env.example) to `frontend/.env`. Set `VITE_WEB3FORMS_ACCESS_KEY` to the key for your verified Web3Forms inbox, then restart Vite. Without a key, the form directs visitors to the email link when they submit.
 
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8080
+Vite embeds `VITE_*` values in the public bundle. Use only values intended for browser access.
+
+## Build and preview
+
+From `frontend/`, run
+
+```sh
+npm run build
+npm run preview
 ```
 
-- Frontend: http://localhost:3000
-- Backend: http://localhost:8080
-- Health: http://localhost:8080/api/health
+The build checks TypeScript and writes the static site to `frontend/dist/`.
 
-See `frontend/README.md` for contact form and Pages setup. See `backend/README.md` for the optional ASGI service and its configuration.
+## Deploy to GitHub Pages
+
+Select GitHub Actions as the Pages source. Under **Settings → Secrets and variables → Actions → Variables**, add the repository variable `VITE_WEB3FORMS_ACCESS_KEY`.
+
+The [deployment workflow](.github/workflows/deploy.yml) publishes changes to `frontend/` or the workflow file on pushes to `main`. Run it manually after changing the key to rebuild the site. Vite currently assumes the site is served at the domain root.
+
+## Edit the site
+
+- [App.tsx](frontend/src/App.tsx) controls section order.
+- [Components](frontend/src/components/) contain section content and layout.
+- [index.css](frontend/src/index.css) defines global styles.
+- [api.ts](frontend/src/lib/api.ts) handles Web3Forms submissions.
